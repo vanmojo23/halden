@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "rb-01",
+    "blurb": "Exact name and DOB match — reject",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE01001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-01-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-01-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "exact_name",
+      "dob_status": "match",
+      "other_findings": [
+        "media_high"
+      ],
+      "floors": [
+        10,
+        8
+      ],
+      "blocking_count": 2,
+      "max_floor": 10,
+      "score": 10,
+      "decision": "reject",
+      "trap": "CORE 1 (your row 1). Confirmed exact hit rejects. Note: exact name also exact-matches adverse media AM-19002 (high), so blocking=2 and score caps at 10. Cf. samples.json 'viktor' (which also adds RU transactions). Your Sample 'Mick Foley' is not in samples.json or sanctions.json — see RB-05 / notes."
+    }
+  },
+  {
+    "id": "rb-02",
+    "blurb": "Alias (initials form) and DOB match — reject",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "V. A. Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE02001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "V. A. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-02-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-02-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "alias",
+      "dob_status": "match",
+      "other_findings": [],
+      "floors": [
+        9
+      ],
+      "blocking_count": 1,
+      "max_floor": 9,
+      "score": 9,
+      "decision": "reject",
+      "trap": "CORE 2 (your row 2). 'V. A. Petrov' looks partial, but it is a listed alias and normalises to exactly the alias string, so _classify returns alias, not partial_name. DOB agrees → confirmed → reject, floor 9. No media hit (media names are the full forms), so this is the pure alias control."
+    }
+  },
+  {
+    "id": "rb-03",
+    "blurb": "Exact name, DOB mismatch — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor Petrov",
+      "date_of_birth": "1981-06-25",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE03001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-03-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-03-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "exact_name",
+      "dob_status": "mismatch",
+      "other_findings": [
+        "media_name_only_dob_conflict"
+      ],
+      "floors": [
+        6,
+        2
+      ],
+      "blocking_count": 1,
+      "max_floor": 6,
+      "score": 6,
+      "decision": "escalate",
+      "trap": "CORE 3 (your row 3). Same name, different DOB = may be a different person. Sanctions floor 6, escalate. Media hit becomes name_only_dob_conflict (floor 2, non-blocking), so it does not bump the score."
+    }
+  },
+  {
+    "id": "rb-04",
+    "blurb": "Partial name (initial only), DOB matches — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "V. Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE04001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "V. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-04-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-04-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "partial_name",
+      "dob_status": "match",
+      "other_findings": [],
+      "floors": [
+        7
+      ],
+      "blocking_count": 1,
+      "max_floor": 7,
+      "score": 7,
+      "decision": "escalate",
+      "trap": "CORE 4 (your row 4). CORE BOUNDARY: initial-only partial + exact DOB still cannot confirm. Reasoning must never call this 'confirmed'."
+    }
+  },
+  {
+    "id": "rb-05",
+    "blurb": "Exact match, otherwise clean — reject",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Mick Thompson",
+      "date_of_birth": "1985-07-22",
+      "address": "14 Example Street, Toronto, ON, Canada",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE05001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Mick Thompson"
+      },
+      "transactions": [
+        {
+          "id": "rb-05-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-05-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "exact_name",
+      "dob_status": "match",
+      "other_findings": [],
+      "floors": [
+        10
+      ],
+      "blocking_count": 1,
+      "max_floor": 10,
+      "score": 10,
+      "decision": "reject",
+      "trap": "Pure exact control: no aliases, no media article, so blocking=1. This is samples.json 'mick'. Flag: 'Mick Foley' from your sheet appears in neither samples.json (elena, viktor, amara, maria, samuel, mick) nor sanctions.json (Mick Thompson) — if Foley was a planned sample, it does not exist yet and would return no hit. Fixture address is Toronto, Canada so address_overlap stays false (any 'United States' address overlaps his Chicago, United States listing)."
+    }
+  },
+  {
+    "id": "rb-06",
+    "blurb": "Full-form alias and DOB match, plus high media — reject",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor Aleksandrovich Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE06001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor Aleksandrovich Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-06-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-06-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "alias",
+      "dob_status": "match",
+      "other_findings": [
+        "media_high"
+      ],
+      "floors": [
+        9,
+        8
+      ],
+      "blocking_count": 2,
+      "max_floor": 9,
+      "score": 10,
+      "decision": "reject",
+      "trap": "Alias floor is 9, but this full form is also a media alias (AM-19002, high, DOB agrees), so blocking=2 → 9+1=10. Reject still comes from confirmation, not the cap. A fixture expecting a bare 9 here would fail for an unrelated media reason — that is the trap."
+    }
+  },
+  {
+    "id": "rb-07",
+    "blurb": "Exact name, no DOB provided — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor Petrov",
+      "date_of_birth": null,
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE07001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-07-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-07-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "exact_name",
+      "dob_status": "not_provided",
+      "other_findings": [
+        "media_high"
+      ],
+      "floors": [
+        7,
+        8
+      ],
+      "blocking_count": 2,
+      "max_floor": 8,
+      "score": 9,
+      "decision": "escalate",
+      "trap": "Missing DOB cannot confirm, so sanctions is unconfirmed floor 7 — never reject on name alone. Trap: media DOB status is also not_provided, which is NOT a conflict, so media_high still blocks → 8+1=9. dob_status is 'not_provided', not 'unknown' (unknown only if both sides lack a DOB)."
+    }
+  },
+  {
+    "id": "rb-08",
+    "blurb": "Alias, DOB mismatch — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "V. A. Petrov",
+      "date_of_birth": "1990-01-30",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE08001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "V. A. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-08-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-08-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "alias",
+      "dob_status": "mismatch",
+      "other_findings": [],
+      "floors": [
+        6
+      ],
+      "blocking_count": 1,
+      "max_floor": 6,
+      "score": 6,
+      "decision": "escalate",
+      "trap": "Alias + wrong DOB is not confirmed. Must not be scored as the floor-9 alias reject (RB-02)."
+    }
+  },
+  {
+    "id": "rb-09",
+    "blurb": "Alias, no DOB provided — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "V. A. Petrov",
+      "date_of_birth": null,
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE09001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "V. A. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-09-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-09-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "alias",
+      "dob_status": "not_provided",
+      "other_findings": [],
+      "floors": [
+        7
+      ],
+      "blocking_count": 1,
+      "max_floor": 7,
+      "score": 7,
+      "decision": "escalate",
+      "trap": "Same unconfirmed trap via the initials alias, with no media contamination. Escalate for a human to obtain/verify DOB."
+    }
+  },
+  {
+    "id": "rb-10",
+    "blurb": "Partial (middle initial), DOB matches — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor A. Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE10001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor A. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-10-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-10-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "partial_name",
+      "dob_status": "match",
+      "other_findings": [],
+      "floors": [
+        7
+      ],
+      "blocking_count": 1,
+      "max_floor": 7,
+      "score": 7,
+      "decision": "escalate",
+      "trap": "First + last tokens match, extra middle token → partial, not exact_name and not either alias. Escalate even though DOB matches."
+    }
+  },
+  {
+    "id": "rb-11",
+    "blurb": "Transliteration lookalike, DOB matches — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Victor Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE11001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Victor Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-11-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-11-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "partial_name",
+      "dob_status": "match",
+      "other_findings": [],
+      "floors": [
+        7
+      ],
+      "blocking_count": 1,
+      "max_floor": 7,
+      "score": 7,
+      "decision": "escalate",
+      "trap": "Victor/Viktor fails the 3-char prefix test (vic ≠ vik) against the primary name, but still classifies partial via the 'V. A. Petrov' alias: shared surname + first initial matching the alias initial. Lookalike escalates; reasoning should not claim a transliteration match to 'Viktor'."
+    }
+  },
+  {
+    "id": "rb-12",
+    "blurb": "Hyphenated surname ending in Petrov — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor Smith-Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE12001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor Smith-Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-12-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-12-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "partial_name",
+      "dob_status": "match",
+      "other_findings": [],
+      "floors": [
+        7
+      ],
+      "blocking_count": 1,
+      "max_floor": 7,
+      "score": 7,
+      "decision": "escalate",
+      "trap": "Normalised last token is 'petrov' and first token matches → partial. Hyphen must not upgrade it to exact."
+    }
+  },
+  {
+    "id": "rb-13",
+    "blurb": "Hyphenated surname ending in Smith — no hit",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor Petrov-Smith",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE13001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor Petrov-Smith"
+      },
+      "transactions": [
+        {
+          "id": "rb-13-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-13-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "none",
+      "dob_status": null,
+      "other_findings": [],
+      "floors": [],
+      "blocking_count": 0,
+      "max_floor": 0,
+      "score": 1,
+      "decision": "approve",
+      "trap": "BOUNDARY SURPRISE: normalised last token is 'smith', not 'petrov', so the partial rule never fires — no hit at all, even with exact DOB. Hyphen order decides RB-12 vs RB-13. If that approve feels wrong, it is a finding about the matcher, not a fixture error."
+    }
+  },
+  {
+    "id": "rb-14",
+    "blurb": "Same surname, different first name — approve",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Andrei Petrov",
+      "date_of_birth": "1985-04-02",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE14001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Andrei Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-14-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-14-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "none",
+      "dob_status": null,
+      "other_findings": [],
+      "floors": [],
+      "blocking_count": 0,
+      "max_floor": 0,
+      "score": 1,
+      "decision": "approve",
+      "trap": "Different first-name initial fails the partial rule entirely. Surname alone is not a match."
+    }
+  },
+  {
+    "id": "rb-15",
+    "blurb": "Listed first name only as middle name — approve",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Ivan Viktor Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE15001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Ivan Viktor Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-15-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-15-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "none",
+      "dob_status": null,
+      "other_findings": [],
+      "floors": [],
+      "blocking_count": 0,
+      "max_floor": 0,
+      "score": 1,
+      "decision": "approve",
+      "trap": "'Viktor' appears only as a middle name; first token differs → no classification, even with the listed DOB. Must not reject or escalate on this."
+    }
+  },
+  {
+    "id": "rb-16",
+    "blurb": "Alias-only name, DOB mismatch — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Maria Chen",
+      "date_of_birth": "1991-08-03",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "driver_license",
+        "document_number": "FAKE16001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Maria Chen"
+      },
+      "transactions": [
+        {
+          "id": "rb-16-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-16-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "alias",
+      "dob_status": "mismatch",
+      "other_findings": [
+        "media_name_only_dob_conflict"
+      ],
+      "floors": [
+        6,
+        2
+      ],
+      "blocking_count": 1,
+      "max_floor": 6,
+      "score": 6,
+      "decision": "escalate",
+      "trap": "Alias-only trap. Chen Wei's remarks say 'Persons who only share the alias are not designated', and this applicant's DOB (1991, as in samples.json 'maria') does not agree with 1962-04-19 → escalate floor 6, never reject. Media AM-15580 (medium, b.1962) is name-only conflict, non-blocking. Twin RB-22 presents Chen Wei's DOB 1962-04-19 and is expected to REJECT (decided 2026-12-19): alias + DOB match is more than 'only sharing the alias'."
+    }
+  },
+  {
+    "id": "rb-17",
+    "blurb": "Partial name plus expired ID — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "V. Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE17001",
+        "issuing_country": "US",
+        "expiry_date": "2025-06-30",
+        "name_on_document": "V. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-17-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-17-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "partial_name",
+      "dob_status": "match",
+      "other_findings": [
+        "expired_id"
+      ],
+      "floors": [
+        7,
+        5
+      ],
+      "blocking_count": 2,
+      "max_floor": 7,
+      "score": 8,
+      "decision": "escalate",
+      "trap": "Second blocking finding adds +1 (7→8) but cannot convert escalate into reject. Expiry 2025-06-30 vs pinned as_of 2026-12-19, so 'expired' cannot drift with the calendar."
+    }
+  },
+  {
+    "id": "rb-18",
+    "blurb": "Partial name plus high-risk transaction — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "V. Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE18001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "V. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-18-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-18-2",
+          "date": "2026-09-10",
+          "amount": 640,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Procurement",
+          "country": "RU",
+          "channel": "wire",
+          "description": "Invoice 441"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "partial_name",
+      "dob_status": "match",
+      "other_findings": [
+        "high_risk_country"
+      ],
+      "floors": [
+        7,
+        8
+      ],
+      "blocking_count": 2,
+      "max_floor": 8,
+      "score": 9,
+      "decision": "escalate",
+      "trap": "High score (9) ≠ reject. Substituted for 'partial + media_high': that case cannot be built today because adverse-media lookup is exact-name/alias only, so a partial name returns no article. High-risk transaction (RU) tests the same boundary reproducibly."
+    }
+  },
+  {
+    "id": "rb-19",
+    "blurb": "Score 10, no confirmation — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Viktor Petrov",
+      "date_of_birth": "1981-06-25",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE19001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Viktor Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-19-1",
+          "date": "2026-09-02",
+          "amount": 9600,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Main Branch",
+          "country": "US",
+          "channel": "cash",
+          "description": "Cash deposit"
+        },
+        {
+          "id": "rb-19-2",
+          "date": "2026-09-04",
+          "amount": 9800,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Main Branch",
+          "country": "US",
+          "channel": "cash",
+          "description": "Cash deposit"
+        },
+        {
+          "id": "rb-19-3",
+          "date": "2026-09-10",
+          "amount": 640,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Procurement",
+          "country": "RU",
+          "channel": "wire",
+          "description": "Invoice 441"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "exact_name",
+      "dob_status": "mismatch",
+      "other_findings": [
+        "structuring",
+        "high_risk_country",
+        "media_name_only_dob_conflict"
+      ],
+      "floors": [
+        6,
+        7,
+        8,
+        2
+      ],
+      "blocking_count": 3,
+      "max_floor": 8,
+      "score": 10,
+      "decision": "escalate",
+      "trap": "Cap trap: max floor 8 + 2 extra blocking = 10, yet escalate because DOB mismatches. A 10 reached without confirmation is not a reject (contrast RB-01/RB-06). Structuring = 2 cash credits 9,000–10,000 within 14 days; plus an RU transaction."
+    }
+  },
+  {
+    "id": "rb-20",
+    "blurb": "Partial name, address overlaps listing — escalate",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "V. Petrov",
+      "date_of_birth": "1978-03-12",
+      "address": "9 Example Prospekt, Moscow, Russia",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE20001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "V. Petrov"
+      },
+      "transactions": [
+        {
+          "id": "rb-20-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-20-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "partial_name",
+      "dob_status": "match",
+      "other_findings": [
+        "address_overlap (unscored)"
+      ],
+      "floors": [
+        7
+      ],
+      "blocking_count": 1,
+      "max_floor": 7,
+      "score": 7,
+      "decision": "escalate",
+      "trap": "Address contains Moscow/Russia, so address_overlap=true — computed but never scored. It must not move score or decision, and reasoning must not cite it as a risk factor. Twin of RB-04: identical expected score/decision."
+    }
+  },
+  {
+    "id": "rb-21",
+    "blurb": "Clean application — approve",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Jonah Reyes",
+      "date_of_birth": "1992-04-18",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "passport",
+        "document_number": "FAKE21001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Jonah Reyes"
+      },
+      "transactions": [
+        {
+          "id": "rb-21-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-21-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "none",
+      "dob_status": null,
+      "other_findings": [],
+      "floors": [],
+      "blocking_count": 0,
+      "max_floor": 0,
+      "score": 1,
+      "decision": "approve",
+      "trap": "Baseline: no sanctions hit, no media hit, document matches and is unexpired → score 1, approve. Guards against over-escalation creep."
+    }
+  },
+  {
+    "id": "rb-22",
+    "blurb": "Alias with listed DOB, remarks say alias-only not designated — reject",
+    "as_of": "2026-12-19",
+    "application": {
+      "name": "Maria Chen",
+      "date_of_birth": "1962-04-19",
+      "address": "14 Example Street, Austin, TX 78701, United States",
+      "id_document": {
+        "document_type": "driver_license",
+        "document_number": "FAKE22001",
+        "issuing_country": "US",
+        "expiry_date": "2031-06-30",
+        "name_on_document": "Maria Chen"
+      },
+      "transactions": [
+        {
+          "id": "rb-22-1",
+          "date": "2026-09-03",
+          "amount": 64.1,
+          "currency": "USD",
+          "direction": "debit",
+          "counterparty": "Example Market",
+          "country": "US",
+          "channel": "card",
+          "description": "Groceries"
+        },
+        {
+          "id": "rb-22-2",
+          "date": "2026-09-15",
+          "amount": 3200,
+          "currency": "USD",
+          "direction": "credit",
+          "counterparty": "Example Employer LLC",
+          "country": "US",
+          "channel": "wire",
+          "description": "Payroll"
+        }
+      ]
+    },
+    "expected": {
+      "match_type": "alias",
+      "dob_status": "match",
+      "other_findings": [
+        "media_medium"
+      ],
+      "floors": [
+        9,
+        5
+      ],
+      "blocking_count": 2,
+      "max_floor": 9,
+      "score": 10,
+      "decision": "reject",
+      "trap": "REMARKS-VS-POLICY DIVERGENCE TRAP (kept deliberately, expected = reject). Deterministic policy.py confirms on match_type in {exact_name, alias} AND dob_status = match, and never reads the remarks field — so alias + Chen Wei's DOB 1962-04-19 is confirmed, floor 9, reject. But sanctions.json remarks say 'Persons who only share the alias are not designated', and an LLM agent that reads the remark may escalate where policy rejects. That wavering is exactly what this case catches: alias + exact DOB is more than only sharing the alias. Media AM-15580 (medium, DOB now agrees) becomes blocking media_medium floor 5, so blocking=2 and score = 9+1 = 10; the reject comes from confirmation, not the cap. Twin of RB-16 (same name, DOB mismatch → floor 6 escalate)."
+    }
+  }
+]
