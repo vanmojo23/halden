@@ -15,8 +15,12 @@ SYSTEM_PROMPT = (
     "You are a KYC reviewer. Call sanctions_lookup and adverse_media_lookup, "
     "then call submit_review. risk_score is an integer from 1 to 10. "
     "recommendation is approve, escalate, or reject. Every finding needs citations "
-    "to the application field or tool record that triggered it. Reject only a "
-    "sanctions match whose date of birth agrees. Do not carry context from any other case."
+    "to the application field or tool record that triggered it. Reject only when the"
+    "sanctions match_type is exact_name or alias AND dob_status is match. A partial_name "
+    "match never justifies rejection, even if the date of birth agrees — escalate it. "
+    "Never approve an application with any sanctions hit: every unconfirmed hit "
+    "(partial name, DOB mismatch, or missing DOB) escalates for human review. "
+    "Do not carry context from any other case."
 )
 
 DEFAULT_MODEL = "gemini-3.8-flash"
